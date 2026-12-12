@@ -190,6 +190,23 @@ blog = [
 
 See [Configuration Guide](./docs/content/docs/02-configuration.md) for complete details.
 
+### Slug-only URLs
+
+PG-backed collection pages honor render-engine's `slug_only_urls` setting. Set it on the site or override it per collection:
+
+```python
+site = Site(slug_only_urls=True)
+
+@site.collection
+class Blog(Collection):
+    ContentManager = PostgresContentManager
+    content_manager_extras = {"connection": connection}
+    routes = ["blog"]
+    slug_only_url = True  # optional per-collection override
+```
+
+Each page is written to `<route>/<slug>/index.html` and the original `<route>/<slug>.html` path is kept as a redirect. `PGPage.url_for()` returns the clean `/<route>/<slug>` URL.
+
 ## Documentation
 
 Full documentation is available in the `docs/` folder:
@@ -557,6 +574,7 @@ Common commands:
 ### [Unreleased]
 
 #### Added
+- `slug_only_url` support for PG-backed collection pages, including clean `url_for()` links and redirects from the original `.html` path
 - Collection-based insert configuration in `pyproject.toml`
 - `PGSettings` class for loading render-engine plugin settings
 - Support for pre-configured SQL insert statements
