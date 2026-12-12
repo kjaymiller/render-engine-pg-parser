@@ -76,6 +76,12 @@ class PostgresContentManager(ContentManager):
                 row.routes = self.collection.routes
                 row.template = getattr(self.collection, "template", None)
                 setattr(row, "collection", self.collection.to_dict())
+                # Collection pages are rendered directly by Collection, not
+                # through Site.page(), so Site's slug_only_urls default is
+                # never applied to them.  Keep a reference to the collection
+                # and let PGPage resolve the setting at render time.
+                setattr(row, "_pg_collection_page", True)
+                setattr(row, "_pg_collection", self.collection)
                 yield row
 
     @property
